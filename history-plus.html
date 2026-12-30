@@ -1,0 +1,230 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نوافذ | التاريخ المطوّر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f6;color:#183944;font:15px/1.65 Tahoma,Arial,sans-serif}main,header>div{width:min(1160px,94%);margin:auto}header{background:#103c48;color:white;border-bottom:4px solid #56b9a3}header>div,.row,nav,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header>div{padding:17px 0}header b{font-size:25px}header small{color:#bcdfdc}header span{border-right:1px solid #66868a;padding-right:13px}button,select,input{font:inherit;color:inherit;background:white;border:1px solid #cedddd;border-radius:9px;padding:7px 13px;max-width:100%;cursor:pointer}button:hover,select:hover{border-color:#16877a}button.on,.primary{background:#106e67;color:white;border-color:#106e67}header button{background:#ffffff14;border-color:#ffffff55}.end{margin-right:auto}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:18px}small,.muted{color:#54717a;font-size:13px}.bar{margin:21px 0 13px}.panel,article{background:white;border:1px solid #dbe6e6;border-radius:15px;padding:18px;box-shadow:0 3px 8px #143b4304}nav{gap:3px}nav button{border:0;background:transparent}#note{background:#fff2d9;color:#79511d;padding:8px 14px;border-radius:9px;margin:12px 0;font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}article{position:relative;overflow:hidden;padding:13px 17px}article strong{display:block;font:bold 27px/1.5 Arial;direction:ltr;text-align:right}article svg{position:absolute;left:10px;top:28px;width:31%}#plot{display:block;width:100%;touch-action:pan-y;cursor:crosshair}#legend{display:flex;gap:17px;font-size:14px;flex-wrap:wrap;margin-top:7px}#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px}#read{background:#edf6f5;border-radius:10px;padding:10px 14px;min-height:47px;display:flex;gap:14px;flex-wrap:wrap;font-size:14px}section{margin-bottom:14px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:10px;border-bottom:1px solid #e6efee}th{font-weight:normal;color:#57717a;font-size:13px}td:not(:first-child){direction:ltr}tr.active{background:#eff8f7}tbody tr{cursor:pointer}#heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(25px,1fr));direction:ltr;gap:4px;margin:12px 0}#heat button{padding:6px 0;border-radius:6px;border:0;font-size:13px}#heat .sel{outline:2px solid #163c49;outline-offset:1px}footer{padding:4px 0 24px}summary{cursor:pointer}#controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center}input{font-size:14px;padding:6px}button:disabled{opacity:.5}#src{background:#e8efef;padding:4px;border-radius:11px}#src button:not(.on){background:none;border:none}#compare{margin-top:12px;color:#17675e}bdi{white-space:nowrap} [hidden]{display:none!important}
+@media(max-width:740px){.grid{grid-template-columns:1fr 1fr;gap:7px}article,.panel{padding:12px}article strong{font-size:22px}header small{display:none}h1{font-size:20px}button,select{padding:6px 9px;font-size:14px}.row,.bar{gap:7px}#read{gap:8px}#heat{grid-template-columns:repeat(7,1fr)}article svg{width:24%}#controls{width:100%}}
+
+.stepper{display:none}
+@media(max-width:740px){
+body{font-family:Tahoma,Arial,"Noto Sans Arabic",sans-serif;background:#f3f7f6}
+main{display:flex;flex-direction:column;width:calc(100% - 20px);max-width:580px}
+main>*{min-width:0;order:2}main>.bar,main>.row,#note,#chart{order:0}
+header>div{padding:7px 0;gap:8px}header b{font-size:19px}header span{font-size:13px;padding-right:8px}
+button,select,input,summary{min-height:44px;touch-action:manipulation}
+header button{font-size:12px;padding:4px 7px}select,input{font-size:16px;min-width:0}
+.bar{margin:9px 0;gap:7px}.bar>div:first-child{display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap}
+h1{font-size:17px}.bar small{font-size:11px}
+#src,#tabs{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+#tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tabs button,#src button{padding:3px 0;font-size:13px}
+#tabs button:not(.on){background:white;border:1px solid #dce8e6}
+#controls:empty{display:none}#controls input{flex:1;width:0}#controls:has(#f){display:grid;grid-template-columns:1fr auto 1fr}#controls:has(#f) input{width:100%}#controls:has(#f) button{grid-column:1/-1}
+#note{margin:8px 0;font-size:12px;padding:6px 10px}
+.panel{padding:11px;margin-bottom:10px}
+#chart .row>div{width:100%}#title{font-size:16px}#sub{font-size:12px}
+#kind{width:100%;background:#f6faf9;font-weight:bold;color:#135d57}
+#legend{gap:14px;justify-content:center}#legend small{display:none}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:3px 0 7px}
+.stepper button{width:46px;font-size:23px;line-height:1;padding:0;color:#106e67}
+.stepper bdi{font-size:14px;font-weight:bold}
+#read{display:grid;grid-template-columns:1fr 1fr;font-size:13px;padding:9px;gap:5px 18px}#src button.on{background:#106e67;color:white}
+#read>b{display:none}#read span{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px}#read span:last-child:nth-child(even){grid-column:1/-1}#read bdi{font-weight:bold;font-size:15px}
+.grid{margin:0 0 10px;grid-template-columns:repeat(2,minmax(0,1fr))}article{padding:9px}article svg{display:none}article strong{font-size:20px}article small{font-size:12px}
+#heat{max-height:245px;overflow:auto;padding:4px;grid-template-columns:repeat(7,minmax(0,1fr))}
+#compare{display:grid;gap:5px}#compare span{display:flex;justify-content:space-between;border-top:1px solid #edf3f2;padding:5px}
+#comparison h2{width:100%}#comparison select{flex:1;width:0;padding:4px;font-size:16px}
+table,tbody{display:block}thead{display:none}tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:9px;border-bottom:1px solid #dae5e5}
+td{padding:2px;border:0;font-size:13px}td:first-child{grid-column:1/-1;color:#12655d;font-weight:bold}
+td:not(:first-child){display:flex;justify-content:space-between;flex-wrap:wrap}
+td:not(:first-child):after{content:attr(data-name);direction:rtl;color:#54717a}
+summary{padding:7px 0}footer{padding-bottom:40px}
+}
+
+html{scrollbar-gutter:stable}
+#note,#title,#legend,#read,#periodBar{white-space:nowrap}
+#note{line-height:20px;padding:6px 10px;height:32px;overflow:hidden;text-overflow:ellipsis}
+#sub,#legend small{display:none}
+#legend{height:26px;align-items:center;flex-wrap:nowrap}
+#periodBar{height:44px;flex-wrap:nowrap;gap:6px}
+#periodBar>*{min-width:0;height:44px}
+#tabs{flex:1}#tabs button{height:44px}
+#periodBar select{flex:1}
+#chart .row{flex-wrap:nowrap;min-width:0}
+#title{font: bold 16px/26px Arial,Tahoma,sans-serif;height:26px}
+#kind{height:44px}
+#read{height:60px;align-items:center;flex-wrap:nowrap;font-variant-numeric:tabular-nums}
+#read span{display:grid;line-height:20px;min-width:0}
+#read bdi{font-weight:bold;direction:ltr;text-align:right}
+#cards article{height:119px}
+#cards article small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cards article small[dir]{text-align:right}
+#cards article strong{position:relative;z-index:1;width:fit-content;background:white}
+#cards:empty{display:none}
+dialog{border:none;border-radius:16px;color:inherit;width:min(94vw,360px);padding:18px}
+dialog::backdrop{background:#102d3e66}
+#controls,#controls:has(#f){display:flex;flex-direction:column;align-items:stretch;margin:15px 0}
+#controls input,#controls:has(#f) input{flex:none;width:100%;min-height:44px}
+#controls button,dialog button{width:100%}
+#periodBar button{padding-block:0}
+#periodBar select{padding-block:0}
+#periodBar select:only-child{width:100%}
+#chart[aria-busy=true]{visibility:hidden}
+@media(max-width:740px){
+#periodBar select{width:0;padding-inline:5px}
+#periodBar>button{padding-inline:10px}
+#chart .row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#read{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:7px 12px}
+#read span{display:grid;justify-content:stretch;text-align:center}
+#read bdi{text-align:center}
+#cards article{height:94px}
+#cards article small{font-size:11px;line-height:21px}
+#note{font-size:12px}
+#legend{font-size:13px}
+}
+@media(min-width:741px){#cards{min-height:119px}#periodBar select{max-width:260px}}
+#more summary{padding:10px 0 0;min-height:32px;color:#17675e;font-size:13px}#extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:5px;font-size:13px}#extras span{display:grid;background:#f4f8f8;padding:6px;border-radius:6px}#extras bdi{text-align:right}
+html[data-tone=dark]{color-scheme:dark;--paper:#142832;--edge:#354c56;--text:#edf7fa;--sub:#b1cbd1}
+[data-tone=dark] body{background:#0b1920;color:var(--text)}
+[data-tone=dark] :is(.panel,article,button,input,select,dialog,#cards article strong,#kind){background:var(--paper);color:var(--text);border-color:var(--edge)}
+[data-tone=dark] :is(.muted,small,th,#more summary,#compare,td:first-child){color:var(--sub)}
+[data-tone=dark] td:after{color:var(--sub)!important}
+[data-tone=dark] :is(#src,#read,#extras span,tr.active){background:#213e49}
+[data-tone=dark] :is(td,th,tbody tr,#compare span){border-color:var(--edge)}
+[data-tone=dark] #note{background:#3e3522;color:#ffdf9e}
+[data-tone=dark] #plot text{fill:#bfdae1}
+[data-tone=dark] #plot path[stroke="#e2ebeb"]{stroke:#314853}
+[data-tone=dark] #plot polygon{fill:#223d53}
+[data-tone=dark] #heat .sel{outline-color:#8effe6}
+#src button.on,.primary{background:#126e66;color:#fff}
+#src button{min-width:76px}
+#src{display:grid;grid-template-columns:1fr 1fr}
+#src button:not(.on){color:inherit}
+@media(max-width:360px){header span{font-size:12px}}
+</style>
+<header><div><a href="./index.html" style="color:inherit;text-decoration:none;font-weight:bold">نوافذ</a><span>التاريخ المطوّر</span><small>أبيار الماشي</small><button class="end" id="csv">CSV ↓</button></div></header>
+<main>
+<div class="bar"><div><h1>محطة أبيار الماشي</h1><small>المدينة المنورة · توقيت الرياض</small></div><div class="end" id="src" role="group" aria-label="المظهر"><button id="light">☀ فاتح</button><button id="dark">☾ داكن</button></div></div>
+<div class="row" id="periodBar"><select id="periodChoice" aria-label="الفترة" hidden></select><button id="dates" hidden>التاريخ</button><button id="refresh" hidden>تحديث</button></div>
+<dialog id="picker"><h2>تحديد الفترة</h2><div id="controls"></div><button id="cancel">إلغاء</button></dialog>
+<div id="note" role="status"></div>
+<div class="grid" id="cards"></div>
+<section class="panel" id="chart"><div class="row"><div><h2 id="title"></h2><small id="sub"></small></div><select class="end" aria-label="نوع الرسم" id="kind"></select></div><div id="legend"></div>
+<svg id="plot" tabindex="0" role="img" aria-label="الرسم الزمني، استخدم الأسهم للتنقل"></svg>
+<div class="stepper" dir="ltr"><button id="prev" aria-label="القراءة السابقة">‹</button><bdi id="when" dir="ltr"></bdi><button id="next" aria-label="القراءة التالية">›</button></div><div id="read"></div><details id="more"><summary>تفاصيل القراءة</summary><div id="extras"></div></details></section>
+<section class="panel" id="mapbox"><div class="row"><h2 id="maptitle">تقويم نقطة الندى</h2><small class="end">اختر خانة لعرض تفاصيلها</small></div><div id="heat"></div><small id="scale"></small></section>
+<section class="panel" id="comparison"><div class="row"><h2>مقارنة قراءتين</h2><select id="one" aria-label="القراءة الأولى"></select><span>←</span><select id="two" aria-label="القراءة الثانية"></select></div><div id="compare"></div></section>
+<section class="panel"><details open><summary><b>سجل الفترة</b> · <small>الأحدث أولاً</small></summary><div class="scroll" style="max-height:340px"><table id="table"></table></div></details></section>
+<footer class="muted">بداية السجل 5 يونيو 2026 · المطر 1 يوليو</footer>
+</main>
+<script src="config.js?v=0.20.1"></script>
+<script>
+const $=id=>document.getElementById(id),pad=x=>String(x).padStart(2,'0'), date=t=>new Date(t).toISOString().slice(0,10),today=date(Date.now()+10800000),start='2026-06-05';
+let mode='month',seq=0,rows=[],index=0,metric='dew',month=today.slice(0,7),year=today.slice(0,4),from=date(Date.now()-6*864e5+108e5),to=today,fields=[],pos=[],hourly=false;
+const dataBase=()=>String(window.TAQSS_CONFIG?.stationApiBase||'https://mahatta-api.muala99.workers.dev').replace(/\/$/,'');
+let day=today,gap=5400000;const periods={detail:'يوم تفصيلي',today:'اليوم',week:'أسبوع',month:'شهر',year:'سنة',range:'فترة محددة'};
+const names={t:'الحرارة',d:'نقطة الندى',h:'الرطوبة',hi:'العظمى',lo:'الصغرى',r:'المطر',p:'الضغط',w:'الرياح',g:'الهبات',u:'مؤشر UV',s:'الإشعاع'};
+const units={t:'°',d:'°',hi:'°',lo:'°',h:'%',r:' مم',p:' hPa',w:' كم/س',g:' كم/س',s:' W/m²',u:''};
+const lightColors={t:'#dc7626',d:'#07887a',hi:'#d16a40',lo:'#4074b7',r:'#3684b6',h:'#486fbe',p:'#7956ad',w:'#237db2',g:'#be6150',u:'#a7633c',s:'#df9525'};
+const darkColors={t:'#ffb568',d:'#51dbc3',hi:'#ff946c',lo:'#84baff',r:'#76d1ff',h:'#9cbcff',p:'#ccaaff',w:'#80cbff',g:'#ff9595',u:'#df9efc',s:'#ffdf68'};
+let colors=lightColors;
+function tone(value,save){
+ document.documentElement.dataset.tone=value;
+ colors=value==='dark'?darkColors:lightColors;
+ for(const key of ['light','dark']){
+  $(key).classList.toggle('on',key===value);
+  $(key).setAttribute('aria-pressed',String(value===key));
+ }
+ if(save)try{localStorage.setItem('nawafidh.history.theme',value)}catch{}
+ if(rows.length&&$('chart').getAttribute('aria-busy')==='false')view();
+}
+let initial=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+try{let v=localStorage.getItem('nawafidh.history.theme');if(['light','dark'].includes(v))initial=v}catch{}
+tone(initial,false);
+for(const k of ['light','dark'])$(k).onclick=()=>tone(k,true);
+const kinds={dew:['الحرارة ونقطة الندى','t','d'],humidity:['الرطوبة النسبية','h'],range:['نطاق الحرارة','hi','lo'],rain:['الأمطار اليومية','r'],wind:['الرياح والهبات','w','g'],pressure:['الضغط الجوي','p'],sun:['الإشعاع الشمسي','s'],uv:['مؤشر الأشعة فوق البنفسجية','u']};
+const fmt=(k,v)=>v==null?'—':Number(v.toFixed(2))+units[k],num=x=>x==null||x===''||!Number.isFinite(+x)?null:+x;
+const cache=new Map();
+async function query(path){let old=cache.get(path);if(old&&Date.now()-old.time<300000)return old.points;
+let res=await fetch(dataBase()+'/api/history/'+path,{signal:AbortSignal.timeout(18000)});if(path.startsWith('detail?')&&res.status===404)throw Error('detail');if(!res.ok)throw Error();let obj=await res.json();if(!Array.isArray(obj.points)||obj.enabled===false)throw Error();cache.set(path,{time:Date.now(),points:obj.points});return obj.points}
+function localstamp(t){if(typeof t!=='string'||!/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?/.test(t)||!Number.isFinite(Date.parse(t.replace(' ','T'))))return '';if(/(Z|[+-]\d\d:?\d\d)$/.test(t)&&Number.isFinite(Date.parse(t)))return new Date(Date.parse(t)+108e5).toISOString().slice(0,mode==='detail'?19:16).replace('T',' ');return t.slice(0,mode==='detail'?19:16).replace('T',' ')}
+function normalize(x,a){return {a,t:num(x.tempAvg??x.temperature),d:num(x.dewPoint??x.dewPointAvg??x.dewptAvg),h:num(x.humidity??x.humidityAvg),hi:num(x.tempHigh),lo:num(x.tempLow),p:num(x.pressure)>0?num(x.pressure):null,w:num(x.windSpeed),g:num(x.windGust),s:num(x.solarRadiation),u:num(x.uv),r:a.length===10&&a>='2026-07-01'?num(x.rain):null}}
+$('periodChoice').onchange=e=>{mode=e.target.value;loadData()};
+$('dates').onclick=()=>{controls();$('picker').showModal()};
+$('cancel').onclick=()=>$('picker').close();
+$('refresh').onclick=()=>{cache.clear();loadData()};
+function controls(){
+$('periodChoice').hidden=$('refresh').hidden=false;
+$('dates').hidden=['week','today'].includes(mode);
+$('periodChoice').innerHTML=Object.entries(periods).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+$('periodChoice').value=mode;
+$('controls').innerHTML=(mode==='detail'?'<input type="date" id="day" aria-label="اليوم" min="'+start+'" max="'+today+'" value="'+day+'">':mode==='month'?'<input type="month" aria-label="الشهر" id="m" min="2026-06" max="'+today.slice(0,7)+'" value="'+month+'">':mode==='year'?'<input aria-label="السنة" id="y" type="number" min="2026" max="'+today.slice(0,4)+'" value="'+year+'">':mode==='range'?'<input type="date" aria-label="من" id="f" value="'+from+'"> إلى <input type="date" aria-label="إلى" id="z" value="'+to+'">':'')+'<button id="go" class="primary">تطبيق</button>';
+if($('go'))$('go').onclick=()=>{$('picker').close();day=$('day')?.value||day;month=$('m')?.value||month;year=$('y')?.value||year;from=$('f')?.value||from;to=$('z')?.value||to;cache.clear();loadData()}
+}
+async function loadData(){
+let id=++seq;controls();gap=5400000;hourly=['detail','today'].includes(mode);rows=[];$('chart').setAttribute('aria-busy','true');$('cards').style.visibility='hidden';document.querySelectorAll('section:not(#chart)').forEach(el=>el.hidden=true);$('csv').disabled=true;
+let note='';$('note').textContent='جارٍ جلب السجل من خدمة المحطة…';
+try{
+if(mode==='detail'){
+const pts=await query('detail?date='+day);if(id!==seq)return;
+rows=pts.map(x=>normalize(x,localstamp(x.observedAt))).filter(x=>x.a.startsWith(day+' ')&&fieldsOf(x)).sort((a,b)=>a.a.localeCompare(b.a));
+const dt=rows.slice(1).map((x,i)=>Date.parse(x.a.replace(' ','T')+'+03:00')-Date.parse(rows[i].a.replace(' ','T')+'+03:00')).filter(v=>v>0).sort((a,b)=>a-b);
+let med=dt[Math.floor((dt.length-1)/2)];gap=med?med*1.6:0;
+note=med?'وسيط الفاصل '+Number((med/60000).toFixed(1))+' د · الفجوات '+dt.filter(v=>v>gap).length:'سجل تفصيلي · الفاصل غير محدد';
+}
+else if(mode==='today'){let pts=await query('today');if(id!==seq)return;rows=pts.map(x=>normalize(x,localstamp(x.observedAt))).filter(x=>x.a.startsWith(today+' ')).sort((a,b)=>a.a.localeCompare(b.a));note='متوسطات ساعية وآخر رصد متاح'}
+else{
+let a=mode==='week'?date(Date.parse(today)-6*864e5):mode==='range'?from:mode==='year'?year+'-01-01':month+'-01';
+let b=mode==='week'?today:mode==='range'?to:mode==='year'?year+'-12-31':date(Date.UTC(+month.slice(0,4),+month.slice(5),0));
+if(b>today)b=today;if(a<start)a=start;if(!a||!b||a>b||!Number.isFinite(Date.parse(a))||Date.parse(b)-Date.parse(a)>365*864e5)throw Error('period');
+let days=[];for(let n=Date.parse(a);n<=Date.parse(b);n+=864e5)days.push(date(n));
+let map=new Map(),fail=0;for(let m of new Set(days.map(d=>d.slice(0,7)))){if(id!==seq)return;try{let pts=await query('month?year='+m.slice(0,4)+'&month='+Number(m.slice(5)));for(let p of pts){let key=p.date||m+'-'+pad(p.day);if(/^\d{4}-\d\d-\d\d$/.test(key)&&key.startsWith(m))map.set(key,normalize(p,key))}}catch{fail++}}
+if(id!==seq)return;rows=days.map(a=>map.get(a)||{a});note='أيام الرصد '+rows.filter(fieldsOf).length+' من '+days.length+(fail?' · سجل ناقص':b===today?' · اليوم غير مكتمل':'')}
+if(!rows.some(fieldsOf))throw Error();$('note').textContent=note;$('chart').setAttribute('aria-busy','false');$('cards').style.visibility='';$('csv').disabled=false;document.querySelectorAll('section').forEach(el=>el.hidden=false);render()
+}catch(e){if(id!==seq)return;$('note').textContent=e.message==='detail'?'السجل التفصيلي غير مفعّل بعد':e.message==='period'?'اختر فترة صالحة حتى 366 يوماً':'تعذّر عرض القراءات لهذه الفترة'}
+}
+const fieldsOf=x=>Object.keys(names).some(k=>x[k]!=null),label=x=>x.a.slice(hourly?11:5);
+function render(){
+fields=Object.keys(names).filter(k=>rows.some(x=>x[k]!=null));let opts=Object.keys(kinds).filter(m=>kinds[m].slice(1).some(k=>fields.includes(k)));if(!opts.includes(metric))metric=opts[0];
+$('kind').innerHTML=opts.map(m=>'<option value="'+m+'">'+kinds[m][0]+'</option>').join('');$('kind').value=metric;
+$('title').textContent=hourly?(mode==='detail'?day:'قراءات اليوم'):rows[0].a.slice(0,7)==rows.at(-1).a.slice(0,7)?new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'}).format(new Date(rows[0].a)):rows[0].a+' — '+rows.at(-1).a;
+$('sub').textContent=hourly?'الوقت المحلي · '+rows.length+' قراءات':'بيانات يومية · الحرارة ونقطة الندى متوسطات';
+let options=rows.map((x,i)=>'<option value="'+i+'">'+label(x)+'</option>').join('');for(let s of ['one','two']){$(s).innerHTML=options;$(s).onchange=compare}
+$('one').value=rows.findIndex(fieldsOf);index=rows.findLastIndex(fieldsOf);$('two').value=index;
+$('table').innerHTML='<thead><tr><th>التاريخ والوقت</th>'+fields.map(k=>'<th>'+names[k]+'</th>').join('')+'</tr></thead><tbody>'+rows.map((x,i)=>'<tr data-i="'+i+'"><td dir="ltr">'+x.a+'</td>'+fields.map(k=>'<td data-name="'+names[k]+'">'+fmt(k,x[k])+'</td>').join('')+'</tr>').reverse().join('')+'</tbody>';compare();view()
+}
+function compare(){let a=rows[+$('one').value],b=rows[+$('two').value];$('compare').innerHTML=fields.filter(k=>a[k]!=null&&b[k]!=null).map(k=>{let v=b[k]-a[k];return '<span>'+names[k]+' <bdi dir="ltr">'+(v>0?'+':'')+(k==='h'?Number(v.toFixed(2))+' نقطة مئوية':fmt(k,v))+'</bdi></span>'}).join(' ')||'لا توجد قراءات مشتركة'}
+function view(){
+let keys=kinds[metric].slice(1).filter(k=>fields.includes(k));
+$('legend').innerHTML=keys.map(k=>'<span><i style="background:'+colors[k]+'"></i>'+names[k]+'</span>').join('');
+$('cards').innerHTML=keys.flatMap(k=>{let vals=rows.map(x=>x[k]).filter(v=>v!=null),low=Math.min(...vals),high=Math.max(...vals);
+return [high,low].map((v,i)=>{let x=rows.find(x=>x[k]===v);let line=rows.map((x,j)=>x[k]==null?'':(j&&rows[j-1][k]!=null?'L':'M')+(j*80/Math.max(1,rows.length-1))+','+(34-30*(x[k]-low)/(high-low||1))).join(' ');return '<article><small>'+(i?'أدنى ':'أعلى ')+(!hourly&&['t','d'].includes(k)?'متوسط ':'')+names[k]+'</small><strong style="color:'+colors[k]+'">'+fmt(k,v)+'</strong><small dir="ltr">'+label(x)+'</small><svg viewBox="0 0 82 40"><path d="'+line+'" stroke="'+colors[k]+'" fill="none" stroke-width="2"/></svg></article>'})}).join('');
+let k=keys.at(-1),vals=rows.map(x=>x[k]).filter(v=>v!=null),lo=Math.min(...vals),hi=Math.max(...vals);
+$('maptitle').textContent=(hourly?'تدرّج ':'تقويم ')+names[k];$('scale').textContent='من '+fmt(k,lo)+' إلى '+fmt(k,hi);
+$('heat').innerHTML=rows.map((x,i)=>{let v=x[k],f=(v-lo)/(hi-lo||1);return '<button data-i="'+i+'" title="'+x.a+' · '+fmt(k,v)+'" style="background:'+(v==null?'#edf0f0':'color-mix(in srgb,'+colors[k]+' '+(12+86*f)+'%,white)')+';color:'+(colors===lightColors&&v!=null&&f>.64?'white':'#183944')+'">'+(hourly?i+1:x.a.slice(-2))+'</button>'}).join('');draw()}
+function draw(){
+if(!rows.length||$('chart').getAttribute('aria-busy')==='true'||$('plot').parentElement.hidden)return;
+let svg=$('plot'),W=svg.clientWidth,H=W<540?220:300,L=W<400?36:44,R=W-29,B=H-32,keys=kinds[metric].slice(1).filter(k=>fields.includes(k)),vs=rows.flatMap(x=>keys.map(k=>x[k])).filter(v=>v!=null);
+let min=metric==='rain'?0:Math.min(...vs),max=Math.max(...vs),step=[.1,.25,.5,1,2,5,10,20,25,50,100,200,500,1000].find(s=>s>=(max-min)/6)||1000;
+let lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;if(hi<=lo)hi=lo+step*2;
+let times=rows.map(x=>Date.parse(x.a.replace(' ','T')+(hourly?(x.a.length===19?'+03:00':':00+03:00'):''))),y=v=>B-(v-lo)/(hi-lo)*(B-19);
+pos=times.map(t=>times.length===1?(R+L)/2:L+(R-L)*(t-times[0])/(times.at(-1)-times[0]||1));
+svg.setAttribute('height',H);let out='<g font-size="11" font-family="Arial" fill="#526e77" direction="ltr">';
+for(let j=0;j<=Math.round((hi-lo)/step);j++){let v=lo+j*step;out+='<path d="M'+L+' '+y(v)+'H'+R+'" stroke="'+(Math.abs(v)<.00001?'#8ba7ad':'#e2ebeb')+'"/><text x="'+(L-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+Number(v.toFixed(2))+'</text>'}
+let last=-100;pos.forEach((x,i)=>{if(x-last<59||R-x<59&&i!==rows.length-1)return;last=x;out+='<text x="'+x+'" y="'+(H-9)+'" text-anchor="middle">'+(label(rows[i]))+'</text>'});
+if(metric==='range')for(let i=1;i<rows.length;i++){let a=rows[i-1],b=rows[i];if([a.hi,a.lo,b.hi,b.lo].every(v=>v!=null))out+='<polygon fill="#e6eff7" points="'+pos[i-1]+','+y(a.hi)+' '+pos[i]+','+y(b.hi)+' '+pos[i]+','+y(b.lo)+' '+pos[i-1]+','+y(a.lo)+'"/>'}
+for(let k of keys){let path='',dots='',prev=false;rows.forEach((a,i)=>{let v=a[k],x=pos[i];if(v==null){prev=false;return}if(k==='r'){let w=Math.min(24,(R-L)/rows.length*.7);dots+='<rect fill="'+colors[k]+'" x="'+(x-w/2)+'" width="'+w+'" y="'+y(v)+'" height="'+(B-y(v))+'" rx="2"/>';return}
+let join=prev&&(!hourly||times[i]-times[i-1]<=gap);path+=(join?'L':'M')+x+' '+y(v);prev=true;if(rows.length<=40||!join)dots+='<circle cx="'+x+'" cy="'+y(v)+'" r="3.2" fill="'+colors[k]+'" stroke="white"/>'});
+out+='<path stroke="'+colors[k]+'" fill="none" stroke-width="2.5" stroke-linejoin="round" d="'+path+'"/>'+dots}
+svg.innerHTML=out+'</g><g id="cursor"></g>';select(index)
+}
+function select(i){if(!rows[i])return;index=i;let x=rows[i];$('when').textContent=x.a;$('prev').disabled=i===0;$('next').disabled=i===rows.length-1;$('cursor').innerHTML='<path d="M'+pos[i]+' 12V'+($('plot').clientHeight-32)+'" stroke="#496e78" stroke-dasharray="4 4"/>';
+$('read').innerHTML='<b dir="ltr">'+x.a+'</b>'+kinds[metric].slice(1).filter(k=>fields.includes(k)).map(k=>'<span>'+(!hourly&&['t','d'].includes(k)?'متوسط ':'')+names[k]+' <bdi dir="ltr" style="color:'+colors[k]+'">'+fmt(k,x[k])+'</bdi></span>').join('');
+$('extras').innerHTML=fields.filter(k=>!kinds[metric].includes(k)).map(k=>'<span>'+names[k]+'<bdi dir="ltr">'+fmt(k,x[k])+'</bdi></span>').join('')+(hourly&&fields.includes('t')&&fields.includes('d')?'<span>فارق الحرارة والندى<bdi dir="ltr">'+(x.t!=null&&x.d!=null?(x.t-x.d).toFixed(1)+'°':'—')+'</bdi></span>':'');
+$('more').hidden=!$('extras').innerHTML;
+document.querySelectorAll('.sel,tr.active').forEach(e=>e.className='');document.querySelectorAll('[data-i="'+i+'"]').forEach(e=>e.className=e.tagName==='TR'?'active':'sel')}
+$('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);function point(e){if(!rows.length)return;let p=e.clientX-$('plot').getBoundingClientRect().left;select(pos.reduce((a,x,i)=>Math.abs(x-p)<Math.abs(pos[a]-p)?i:a,0))}
+$('plot').onpointermove=point;$('plot').onpointerdown=point;$('plot').onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(index+(e.key==='ArrowRight'?1:-1))}};
+for(let el of ['heat','table'])$(el).onclick=e=>{let v=e.target.closest('[data-i]');if(v){select(+v.dataset.i);if(matchMedia('(max-width:740px)').matches)$('chart').scrollIntoView({block:'start'})}};
+$('kind').onchange=e=>{metric=e.target.value;view()};
+$('csv').onclick=()=>{let tag='station';let csv=[['source','date',...fields]].concat(rows.map(x=>[tag,x.a,...fields.map(k=>x[k]??'')])).map(row=>row.join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='Nawafidh-'+tag+'-'+mode+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+window.onresize=draw;loadData()
+</script></html>

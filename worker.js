@@ -83,7 +83,7 @@ function dailyPoint(row){
   const low=firstFinite(metric(row,'tempLow'),metric(row,'tempAvg'));
   const avg=firstFinite(metric(row,'tempAvg','temp'), high!==null&&low!==null?(high+low)/2:null);
   const dewPoint=dew(row);
-  return { date, tempHigh:high, tempLow:low, tempAvg:avg, dewPoint, rain:rain(row) };
+  return { date, tempHigh:high, tempLow:low, tempAvg:avg, dewPoint, humidityAvg:finite(row.humidityAvg), rain:rain(row) };
 }
 async function apiWeather(env){
   if(!wuKey(env)) return proxy('/api/weather', env);
@@ -584,6 +584,21 @@ export default {
     const url=new URL(request.url);
     if(!['GET','HEAD'].includes(request.method)) return json({error:'Method not allowed'},405);
     try{
+      if(url.pathname==='/api/history/detail'){
+        const day=url.searchParams.get('date')||rainToday();
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<'2026-06-05'||day>rainToday()||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day)return json({error:'date'},400);
+        if(!wuKey(env))return json({error:'configuration'},503);
+        return cached(request,ctx,day===rainToday()?60:3600,async()=>{
+          const raw=await rainReadWU(env,'history/all',{date:day.replaceAll('-','')});
+          const points=new Map(),start=Date.parse(day+'T00:00:00+03:00');
+          for(const x of rows(raw)){
+            const t=rainStamp(x),m=x.metric||{};
+            if(t==null||t<start||t>=start+86400000)continue;
+            points.set(t,{observedAt:new Date(t).toISOString(),temperature:m.tempAvg??m.temp,dewPoint:m.dewptAvg??m.dewpt,humidity:x.humidityAvg??x.humidity,pressure:m.pressureAvg??m.pressure,windSpeed:m.windspeedAvg??m.windSpeed,windGust:m.windgustHigh??m.windGust,solarRadiation:x.solarRadiationHigh??x.solarRadiation,uv:x.uvHigh??x.uv});
+          }
+          return json({points:[...points.values()]});
+        });
+      }
       if(url.pathname==='/api/rain/day') { const date=url.searchParams.get('date')||rainToday(); if(!rainValidDate(date))return json({error:'التاريخ غير صالح.'},400); return rainCachedDay(request,env,ctx,date); }
       if(url.pathname==='/api/rain/days') return rainFetchDays(env,url.searchParams.get('year'),ctx);
       if(url.pathname==='/api/weather') return cached(request,ctx,55,()=>apiWeather(env));
