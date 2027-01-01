@@ -99,6 +99,8 @@ html[data-tone=dark]{color-scheme:dark;--paper:#142832;--edge:#354c56;--text:#ed
 #src{display:grid;grid-template-columns:1fr 1fr}
 #src button:not(.on){color:inherit}
 @media(max-width:360px){header span{font-size:12px}}
+#periodBar #yearChoice{width:92px;flex:0 0 92px;padding-inline:6px}
+@media(max-width:640px){#periodBar #yearChoice{width:78px;flex-basis:78px}}
 </style>
 <header><div><a id="nwBack" href="./index.html#history"><span aria-hidden="true">→</span>عودة للتاريخ</a><span>التاريخ المطوّر</span><small>أبيار الماشي</small><button class="end" id="csv">CSV ↓</button></div></header>
 <style>
@@ -131,7 +133,7 @@ if(window.parent!==window && window.frameElement?.parentElement?.id==='nwViewer'
 </script>
 <main>
 <div class="bar"><div><h1>محطة أبيار الماشي</h1><small>المدينة المنورة · توقيت الرياض</small></div><div class="end" id="src" role="group" aria-label="المظهر"><button id="light">☀ فاتح</button><button id="dark">☾ داكن</button></div></div>
-<div class="row" id="periodBar"><select aria-label="الموضوع" id="kind" disabled><option>الموضوع</option></select><select id="periodChoice" aria-label="الفترة" hidden></select><button id="dates" hidden>التاريخ</button><button id="refresh" hidden>تحديث</button></div>
+<div class="row" id="periodBar"><select aria-label="الموضوع" id="kind" disabled><option>الموضوع</option></select><select id="periodChoice" aria-label="الفترة" hidden></select><select id="yearChoice" aria-label="السنة" hidden></select><button id="dates" hidden>التاريخ</button><button id="refresh" hidden>تحديث</button></div>
 <dialog id="picker"><h2>تحديد الفترة</h2><div id="controls"></div><button id="cancel">إلغاء</button></dialog>
 <div id="note" role="status"></div>
 <div class="grid" id="cards"></div>
@@ -174,22 +176,53 @@ const cache=new Map();
 async function query(path){let old=cache.get(path);if(old&&Date.now()-old.time<300000)return old.points;
 let res=await fetch((path.startsWith('detail?') ? String(window.TAQSS_CONFIG?.dashboardApiBase || 'https://taqss-dashboard-api.muala99.workers.dev').replace(/\/$/,'') : dataBase())+'/api/history/'+path,{signal:AbortSignal.timeout(18000)});if(path.startsWith('detail?')&&res.status===404)throw Error('detail');if(!res.ok)throw Error();let obj=await res.json();if(!Array.isArray(obj.points)||obj.enabled===false)throw Error();cache.set(path,{time:Date.now(),points:obj.points});return obj.points}
 function localstamp(t){if(typeof t!=='string'||!/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?/.test(t)||!Number.isFinite(Date.parse(t.replace(' ','T'))))return '';if(/(Z|[+-]\d\d:?\d\d)$/.test(t)&&Number.isFinite(Date.parse(t)))return new Date(Date.parse(t)+108e5).toISOString().slice(0,mode==='detail'?19:16).replace('T',' ');return t.slice(0,mode==='detail'?19:16).replace('T',' ')}
-function normalize(x,a){return {a,t:num(x.tempAvg??x.temperature),d:num(x.dewPoint??x.dewPointAvg??x.dewptAvg),h:num(x.humidity??x.humidityAvg),hi:num(x.tempHigh),lo:num(x.tempLow),p:num(x.pressure)>0?num(x.pressure):null,w:num(x.windSpeed),g:num(x.windGust),s:num(x.solarRadiation),u:num(x.uv),r:a.length===10&&a>='2026-07-01'?num(x.rain):null}}
+function normalize(x,a){return {a,at:x.observedAt&&(/(Z|[+-]\d\d:?\d\d)$/.test(x.observedAt)?x.observedAt:x.observedAt.replace(' ','T')+'+03:00'),t:num(x.tempAvg??x.temperature),d:num(x.dewPoint??x.dewPointAvg??x.dewptAvg),h:num(x.humidity??x.humidityAvg),hi:num(x.tempHigh),lo:num(x.tempLow),p:num(x.pressure)>0?num(x.pressure):null,w:num(x.windSpeed),g:num(x.windGust),s:num(x.solarRadiation),u:num(x.uv),r:a.length===10&&a>='2026-07-01'?num(x.rain):null}}
 $('periodChoice').onchange=e=>{mode=e.target.value;loadData()};
 $('dates').onclick=()=>{controls();$('picker').showModal()};
 $('cancel').onclick=()=>$('picker').close();
 $('refresh').onclick=()=>{cache.clear();loadData()};
 function controls(){
 $('periodChoice').hidden=$('refresh').hidden=false;
-$('dates').hidden=['week','today'].includes(mode);
+$('dates').hidden=['week','today','year'].includes(mode);
+$('yearChoice').hidden=mode!=='year';
+$('yearChoice').innerHTML=Array.from({length:Number(today.slice(0,4))-2025},(_,i)=>'<option>'+(Number(today.slice(0,4))-i)+'</option>').join('');
+$('yearChoice').value=year;
+$('yearChoice').onchange=e=>{year=e.target.value;loadData()};
 $('periodChoice').innerHTML=Object.entries(periods).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
 $('periodChoice').value=mode;
 $('controls').innerHTML=(mode==='detail'?'<input type="date" id="day" aria-label="اليوم" min="'+start+'" max="'+today+'" value="'+day+'">':mode==='month'?'<input type="month" aria-label="الشهر" id="m" min="2026-06" max="'+today.slice(0,7)+'" value="'+month+'">':mode==='year'?'<input aria-label="السنة" id="y" type="number" min="2026" max="'+today.slice(0,4)+'" value="'+year+'">':mode==='range'?'<input type="date" aria-label="من" id="f" value="'+from+'"> إلى <input type="date" aria-label="إلى" id="z" value="'+to+'">':'')+'<button id="go" class="primary">تطبيق</button>';
-if($('go'))$('go').onclick=()=>{$('picker').close();day=$('day')?.value||day;month=$('m')?.value||month;year=$('y')?.value||year;from=$('f')?.value||from;to=$('z')?.value||to;cache.clear();loadData()}
+if($('go'))$('go').onclick=()=>{$('picker').close();day=$('day')?.value||day;month=$('m')?.value||month;if(mode==='month')year=month.slice(0,4);if(mode==='detail')year=day.slice(0,4);from=$('f')?.value||from;to=$('z')?.value||to;cache.clear();loadData()}
+}
+let summaryNote='',rainInfo='',preferred='dew';
+async function intervalRain(dateKey,items,detail){
+ if(!items.length||dateKey<'2026-07-01')return '';
+ const base=String(window.TAQSS_CONFIG?.dashboardApiBase||'https://taqss-dashboard-api.muala99.workers.dev').replace(/\/$/,'');
+ const res=await fetch(base+'/api/rain/day?date='+dateKey,{signal:AbortSignal.timeout(12000)});
+ if(!res.ok)return '';
+ const data=await res.json();
+ if(data.date!==dateKey||!data.consistent||!data.detailAvailable||!Array.isArray(data.periods)||!Number.isFinite(data.total))return '';
+ let prev=data.midnight,assigned=0;
+ const end=Date.parse(data.lastObservedAt);
+ if(!Number.isFinite(end)||!Number.isFinite(prev)||data.partial)return '';
+ for(const row of items){
+  const t=Date.parse(row.at);
+  if(!Number.isFinite(t)||t<=prev)continue;
+  const hits=data.periods.filter(z=>z.to>prev&&z.to<=t);
+  const incomplete=t>end||(data.gaps||[]).some(z=>z.from<t&&z.to>prev);
+  row.r=hits.length?Number(hits.reduce((s,z)=>s+z.amount,0).toFixed(2)):incomplete?null:0;
+  if(hits.length){
+   assigned+=row.r;
+   const time=n=>localstamp(new Date(n).toISOString()).slice(11);
+   row.window=time(hits[0].from)+' – '+time(hits.at(-1).to);
+   if(hits.some(z=>z.uncertain)||incomplete)row.window+=' *';
+  }
+  prev=t;
+ }
+ return 'الإجمالي '+data.total+' مم'+(Math.abs(assigned-data.total)>.005?' · توزيع جزئي':data.gaps?.length?' · فجوات بالرصد':'');
 }
 async function loadData(){
 let id=++seq;controls();$('kind').disabled=true;gap=5400000;hourly=['detail','today'].includes(mode);rows=[];$('chart').setAttribute('aria-busy','true');$('cards').style.visibility='hidden';document.querySelectorAll('section:not(#chart)').forEach(el=>el.hidden=true);$('csv').disabled=true;
-let note='';$('note').textContent='جارٍ جلب السجل من خدمة المحطة…';
+let note='';rainInfo='';$('note').textContent='جارٍ جلب السجل من خدمة المحطة…';
 try{
 if(mode==='detail'){
 const pts=await query('detail?date='+day);if(id!==seq)return;
@@ -206,13 +239,21 @@ if(b>today)b=today;if(a<start)a=start;if(!a||!b||a>b||!Number.isFinite(Date.pars
 let days=[];for(let n=Date.parse(a);n<=Date.parse(b);n+=864e5)days.push(date(n));
 let map=new Map(),fail=0;for(let m of new Set(days.map(d=>d.slice(0,7)))){if(id!==seq)return;try{let pts=await query('month?year='+m.slice(0,4)+'&month='+Number(m.slice(5)));for(let p of pts){let key=p.date||m+'-'+pad(p.day);if(/^\d{4}-\d\d-\d\d$/.test(key)&&key.startsWith(m))map.set(key,normalize(p,key))}}catch{fail++}}
 if(id!==seq)return;rows=days.map(a=>map.get(a)||{a});note='أيام الرصد '+rows.filter(fieldsOf).length+' من '+days.length+(fail?' · سجل ناقص':b===today?' · اليوم غير مكتمل':'')}
+if(hourly){
+ const target=rows;
+ const source=mode==='detail'?day:today;
+ const info=await intervalRain(source,target,mode==='detail').catch(()=>'');
+ if(id!==seq)return;
+ rainInfo=info;
+}
+summaryNote=note;
 if(!rows.some(fieldsOf))throw Error();$('note').textContent=note;$('chart').setAttribute('aria-busy','false');$('cards').style.visibility='';$('csv').disabled=false;document.querySelectorAll('section').forEach(el=>el.hidden=false);render()
 }catch(e){if(id!==seq)return;$('kind').innerHTML='<option>الموضوع</option>';$('kind').disabled=true;$('note').textContent=e.message==='detail'?'السجل التفصيلي غير مفعّل بعد':e.message==='period'?'اختر فترة صالحة حتى 366 يوماً':'تعذّر عرض القراءات لهذه الفترة'}
 }
 const fieldsOf=x=>Object.keys(names).some(k=>x[k]!=null),label=x=>x.a.slice(hourly?11:5);
 function render(){
-fields=Object.keys(names).filter(k=>rows.some(x=>x[k]!=null));let opts=Object.keys(kinds).filter(m=>kinds[m].slice(1).some(k=>fields.includes(k)));if(!opts.includes(metric))metric=opts[0];
-$('kind').innerHTML=opts.map(m=>'<option value="'+m+'">'+kinds[m][0]+'</option>').join('');$('kind').value=metric;$('kind').disabled=false;
+fields=Object.keys(names).filter(k=>rows.some(x=>x[k]!=null));let opts=Object.keys(kinds).filter(m=>kinds[m].slice(1).some(k=>fields.includes(k)));metric=opts.includes(preferred)?preferred:opts[0];
+$('kind').innerHTML=Object.keys(kinds).map(m=>'<option value="'+m+'"'+(opts.includes(m)?'':' disabled')+'>'+(m==='rain'&&hourly?'مطر الفترات':kinds[m][0])+(opts.includes(m)?'':' · غير متاح')+'</option>').join('');$('kind').value=metric;$('kind').disabled=false;
 $('title').textContent=hourly?(mode==='detail'?day:'قراءات اليوم'):rows[0].a.slice(0,7)==rows.at(-1).a.slice(0,7)?new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'}).format(new Date(rows[0].a)):rows[0].a+' — '+rows.at(-1).a;
 $('sub').textContent=hourly?'الوقت المحلي · '+rows.length+' قراءات':'بيانات يومية · الحرارة ونقطة الندى متوسطات';
 let options=rows.map((x,i)=>'<option value="'+i+'">'+label(x)+'</option>').join('');for(let s of ['one','two']){$(s).innerHTML=options;$(s).onchange=compare}
@@ -221,6 +262,9 @@ $('table').innerHTML='<thead><tr><th>التاريخ والوقت</th>'+fields.ma
 }
 function compare(){let a=rows[+$('one').value],b=rows[+$('two').value];$('compare').innerHTML=fields.filter(k=>a[k]!=null&&b[k]!=null).map(k=>{let v=b[k]-a[k];return '<span>'+names[k]+' <bdi dir="ltr">'+(v>0?'+':'')+(k==='h'?Number(v.toFixed(2))+' نقطة مئوية':fmt(k,v))+'</bdi></span>'}).join(' ')||'لا توجد قراءات مشتركة'}
 function view(){
+ const valid=rows.filter(x=>x.r!=null);
+ $('note').textContent=metric==='rain'?(hourly?rainInfo:'المطر '+Number(valid.reduce((s,x)=>s+x.r,0).toFixed(2))+' مم · '+valid.filter(x=>x.r>0).length+' أيام مطر · '+valid.length+' يوم رصد'):summaryNote;
+
 let keys=kinds[metric].slice(1).filter(k=>fields.includes(k));
 $('legend').innerHTML=keys.map(k=>'<span><i style="background:'+colors[k]+'"></i>'+names[k]+'</span>').join('');
 $('cards').innerHTML=keys.flatMap(k=>{let vals=rows.map(x=>x[k]).filter(v=>v!=null),low=Math.min(...vals),high=Math.max(...vals);
@@ -239,20 +283,20 @@ svg.setAttribute('height',H);let out='<g font-size="11" font-family="Arial" fill
 for(let j=0;j<=Math.round((hi-lo)/step);j++){let v=lo+j*step;out+='<path d="M'+L+' '+y(v)+'H'+R+'" stroke="'+(Math.abs(v)<.00001?'#8ba7ad':'#e2ebeb')+'"/><text x="'+(L-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+Number(v.toFixed(2))+'</text>'}
 let last=-100;pos.forEach((x,i)=>{if(x-last<59||R-x<59&&i!==rows.length-1)return;last=x;out+='<text x="'+x+'" y="'+(H-9)+'" text-anchor="middle">'+(label(rows[i]))+'</text>'});
 if(metric==='range')for(let i=1;i<rows.length;i++){let a=rows[i-1],b=rows[i];if([a.hi,a.lo,b.hi,b.lo].every(v=>v!=null))out+='<polygon fill="#e6eff7" points="'+pos[i-1]+','+y(a.hi)+' '+pos[i]+','+y(b.hi)+' '+pos[i]+','+y(b.lo)+' '+pos[i-1]+','+y(a.lo)+'"/>'}
-for(let k of keys){let path='',dots='',prev=false;rows.forEach((a,i)=>{let v=a[k],x=pos[i];if(v==null){prev=false;return}if(k==='r'){let w=Math.min(24,(R-L)/rows.length*.7);dots+='<rect fill="'+colors[k]+'" x="'+(x-w/2)+'" width="'+w+'" y="'+y(v)+'" height="'+(B-y(v))+'" rx="2"/>';return}
+for(let k of keys){let path='',dots='',prev=false;rows.forEach((a,i)=>{let v=a[k],x=pos[i];if(v==null){prev=false;return}if(k==='r'){let w=Math.max(2,Math.min(24,(R-L)/rows.length*.7));dots+='<rect fill="'+colors[k]+'" x="'+(x-w/2)+'" width="'+w+'" y="'+y(v)+'" height="'+(B-y(v))+'" rx="2"/>';return}
 let join=prev&&(!hourly||times[i]-times[i-1]<=gap);path+=(join?'L':'M')+x+' '+y(v);prev=true;if(rows.length<=40||!join)dots+='<circle cx="'+x+'" cy="'+y(v)+'" r="3.2" fill="'+colors[k]+'" stroke="white"/>'});
 out+='<path stroke="'+colors[k]+'" fill="none" stroke-width="2.5" stroke-linejoin="round" d="'+path+'"/>'+dots}
 svg.innerHTML=out+'</g><g id="cursor"></g>';select(index)
 }
-function select(i){if(!rows[i])return;index=i;let x=rows[i];$('when').textContent=x.a;$('prev').disabled=i===0;$('next').disabled=i===rows.length-1;$('cursor').innerHTML='<path d="M'+pos[i]+' 12V'+($('plot').clientHeight-32)+'" stroke="#496e78" stroke-dasharray="4 4"/>';
+function select(i){if(!rows[i])return;index=i;let x=rows[i];if(metric==='rain'&&hourly)$('note').textContent=x.window?'فترة الزيادة '+'\u2066'+x.window+'\u2069':rainInfo;$('when').textContent=x.a;$('prev').disabled=i===0;$('next').disabled=i===rows.length-1;$('cursor').innerHTML='<path d="M'+pos[i]+' 12V'+($('plot').clientHeight-32)+'" stroke="#496e78" stroke-dasharray="4 4"/>';
 $('read').innerHTML='<b dir="ltr">'+x.a+'</b>'+kinds[metric].slice(1).filter(k=>fields.includes(k)).map(k=>'<span>'+(!hourly&&['t','d'].includes(k)?'متوسط ':'')+names[k]+' <bdi dir="ltr" style="color:'+colors[k]+'">'+fmt(k,x[k])+'</bdi></span>').join('');
-$('extras').innerHTML=fields.filter(k=>!kinds[metric].includes(k)).map(k=>'<span>'+names[k]+'<bdi dir="ltr">'+fmt(k,x[k])+'</bdi></span>').join('')+(hourly&&fields.includes('t')&&fields.includes('d')?'<span>فارق الحرارة والندى<bdi dir="ltr">'+(x.t!=null&&x.d!=null?(x.t-x.d).toFixed(1)+'°':'—')+'</bdi></span>':'');
+$('extras').innerHTML=fields.filter(k=>!kinds[metric].includes(k)).map(k=>'<span>'+names[k]+'<bdi dir="ltr">'+fmt(k,x[k])+'</bdi></span>').join('')+(x.window?'<span>فترة زيادة المطر<bdi dir="ltr">'+x.window+'</bdi></span>':'')+(hourly&&fields.includes('t')&&fields.includes('d')?'<span>فارق الحرارة والندى<bdi dir="ltr">'+(x.t!=null&&x.d!=null?(x.t-x.d).toFixed(1)+'°':'—')+'</bdi></span>':'');
 $('more').hidden=!$('extras').innerHTML;
 document.querySelectorAll('.sel,tr.active').forEach(e=>e.className='');document.querySelectorAll('[data-i="'+i+'"]').forEach(e=>e.className=e.tagName==='TR'?'active':'sel')}
 $('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);function point(e){if(!rows.length)return;let p=e.clientX-$('plot').getBoundingClientRect().left;select(pos.reduce((a,x,i)=>Math.abs(x-p)<Math.abs(pos[a]-p)?i:a,0))}
 $('plot').onpointermove=point;$('plot').onpointerdown=point;$('plot').onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(index+(e.key==='ArrowRight'?1:-1))}};
 for(let el of ['heat','table'])$(el).onclick=e=>{let v=e.target.closest('[data-i]');if(v){select(+v.dataset.i);if(matchMedia('(max-width:740px)').matches)$('chart').scrollIntoView({block:'start'})}};
-$('kind').onchange=e=>{metric=e.target.value;view()};
+$('kind').onchange=e=>{preferred=metric=e.target.value;if(metric==='rain'&&hourly&&rows.some(x=>x.r>0))index=rows.findLastIndex(x=>x.r>0);view()};
 $('csv').onclick=()=>{let tag='station';let csv=[['source','date',...fields]].concat(rows.map(x=>[tag,x.a,...fields.map(k=>x[k]??'')])).map(row=>row.join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='Nawafidh-'+tag+'-'+mode+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
 window.onresize=draw;loadData()
 </script></html>
