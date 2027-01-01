@@ -102,9 +102,20 @@ html[data-tone=dark]{color-scheme:dark;--paper:#142832;--edge:#354c56;--text:#ed
 </style>
 <header><div><a id="nwBack" href="./index.html#history"><span aria-hidden="true">→</span>عودة للتاريخ</a><span>التاريخ المطوّر</span><small>أبيار الماشي</small><button class="end" id="csv">CSV ↓</button></div></header>
 <style>
-#chart #kind{background-color:#dceeff;color:#124d82;border-color:#78b2e5;font-weight:bold}
-html[data-tone=dark] #chart #kind{background-color:#173f63;color:#c5e5ff;border-color:#589adf}
-#chart #kind:focus-visible,#nwBack:focus-visible{outline:3px solid #5598ce;outline-offset:2px}
+/* nw-toolbar-1 */
+#periodBar #kind{flex:0 1 268px;width:268px;max-width:100%;padding-inline:10px}
+#periodBar #periodChoice{flex:0 1 185px;width:185px;max-width:100%}
+#periodBar #kind:disabled{opacity:.8}
+#chart .row{gap:0}
+@media(max-width:640px){
+ #periodBar{display:flex;flex-wrap:wrap;height:94px;gap:6px}
+ #periodBar #kind{flex:0 0 100%;width:100%}
+ #periodBar #periodChoice{flex:1 1 0;width:0}
+ #periodBar button{flex:none}
+}
+#periodBar #kind{background-color:#dceeff;color:#124d82;border-color:#78b2e5;font-weight:bold}
+html[data-tone=dark] #periodBar #kind{background-color:#173f63;color:#c5e5ff;border-color:#589adf}
+#periodBar #kind:focus-visible,#nwBack:focus-visible{outline:3px solid #5598ce;outline-offset:2px}
 #nwBack{display:flex;gap:5px;align-items:center;min-height:44px;padding:0 10px;background:#ffffff14;border:1px solid #ffffff55;border-radius:9px;color:white;text-decoration:none;font-weight:bold;font-size:14px}
 header>div{padding-top:max(7px,env(safe-area-inset-top))}
 @media(max-width:400px){header>div{gap:5px}#nwBack{font-size:13px;padding:0 6px}header #csv{padding:4px 6px}header span{font-size:12px}}
@@ -120,11 +131,11 @@ if(window.parent!==window && window.frameElement?.parentElement?.id==='nwViewer'
 </script>
 <main>
 <div class="bar"><div><h1>محطة أبيار الماشي</h1><small>المدينة المنورة · توقيت الرياض</small></div><div class="end" id="src" role="group" aria-label="المظهر"><button id="light">☀ فاتح</button><button id="dark">☾ داكن</button></div></div>
-<div class="row" id="periodBar"><select id="periodChoice" aria-label="الفترة" hidden></select><button id="dates" hidden>التاريخ</button><button id="refresh" hidden>تحديث</button></div>
+<div class="row" id="periodBar"><select aria-label="الموضوع" id="kind" disabled><option>الموضوع</option></select><select id="periodChoice" aria-label="الفترة" hidden></select><button id="dates" hidden>التاريخ</button><button id="refresh" hidden>تحديث</button></div>
 <dialog id="picker"><h2>تحديد الفترة</h2><div id="controls"></div><button id="cancel">إلغاء</button></dialog>
 <div id="note" role="status"></div>
 <div class="grid" id="cards"></div>
-<section class="panel" id="chart"><div class="row"><div><h2 id="title"></h2><small id="sub"></small></div><select class="end" aria-label="نوع الرسم" id="kind"></select></div><div id="legend"></div>
+<section class="panel" id="chart"><div class="row"><div><h2 id="title"></h2><small id="sub"></small></div></div><div id="legend"></div>
 <svg id="plot" tabindex="0" role="img" aria-label="الرسم الزمني، استخدم الأسهم للتنقل"></svg>
 <div class="stepper" dir="ltr"><button id="prev" aria-label="القراءة السابقة">‹</button><bdi id="when" dir="ltr"></bdi><button id="next" aria-label="القراءة التالية">›</button></div><div id="read"></div><details id="more"><summary>تفاصيل القراءة</summary><div id="extras"></div></details></section>
 <section class="panel" id="mapbox"><div class="row"><h2 id="maptitle">تقويم نقطة الندى</h2><small class="end">اختر خانة لعرض تفاصيلها</small></div><div id="heat"></div><small id="scale"></small></section>
@@ -177,7 +188,7 @@ $('controls').innerHTML=(mode==='detail'?'<input type="date" id="day" aria-label
 if($('go'))$('go').onclick=()=>{$('picker').close();day=$('day')?.value||day;month=$('m')?.value||month;year=$('y')?.value||year;from=$('f')?.value||from;to=$('z')?.value||to;cache.clear();loadData()}
 }
 async function loadData(){
-let id=++seq;controls();gap=5400000;hourly=['detail','today'].includes(mode);rows=[];$('chart').setAttribute('aria-busy','true');$('cards').style.visibility='hidden';document.querySelectorAll('section:not(#chart)').forEach(el=>el.hidden=true);$('csv').disabled=true;
+let id=++seq;controls();$('kind').disabled=true;gap=5400000;hourly=['detail','today'].includes(mode);rows=[];$('chart').setAttribute('aria-busy','true');$('cards').style.visibility='hidden';document.querySelectorAll('section:not(#chart)').forEach(el=>el.hidden=true);$('csv').disabled=true;
 let note='';$('note').textContent='جارٍ جلب السجل من خدمة المحطة…';
 try{
 if(mode==='detail'){
@@ -196,12 +207,12 @@ let days=[];for(let n=Date.parse(a);n<=Date.parse(b);n+=864e5)days.push(date(n))
 let map=new Map(),fail=0;for(let m of new Set(days.map(d=>d.slice(0,7)))){if(id!==seq)return;try{let pts=await query('month?year='+m.slice(0,4)+'&month='+Number(m.slice(5)));for(let p of pts){let key=p.date||m+'-'+pad(p.day);if(/^\d{4}-\d\d-\d\d$/.test(key)&&key.startsWith(m))map.set(key,normalize(p,key))}}catch{fail++}}
 if(id!==seq)return;rows=days.map(a=>map.get(a)||{a});note='أيام الرصد '+rows.filter(fieldsOf).length+' من '+days.length+(fail?' · سجل ناقص':b===today?' · اليوم غير مكتمل':'')}
 if(!rows.some(fieldsOf))throw Error();$('note').textContent=note;$('chart').setAttribute('aria-busy','false');$('cards').style.visibility='';$('csv').disabled=false;document.querySelectorAll('section').forEach(el=>el.hidden=false);render()
-}catch(e){if(id!==seq)return;$('note').textContent=e.message==='detail'?'السجل التفصيلي غير مفعّل بعد':e.message==='period'?'اختر فترة صالحة حتى 366 يوماً':'تعذّر عرض القراءات لهذه الفترة'}
+}catch(e){if(id!==seq)return;$('kind').innerHTML='<option>الموضوع</option>';$('kind').disabled=true;$('note').textContent=e.message==='detail'?'السجل التفصيلي غير مفعّل بعد':e.message==='period'?'اختر فترة صالحة حتى 366 يوماً':'تعذّر عرض القراءات لهذه الفترة'}
 }
 const fieldsOf=x=>Object.keys(names).some(k=>x[k]!=null),label=x=>x.a.slice(hourly?11:5);
 function render(){
 fields=Object.keys(names).filter(k=>rows.some(x=>x[k]!=null));let opts=Object.keys(kinds).filter(m=>kinds[m].slice(1).some(k=>fields.includes(k)));if(!opts.includes(metric))metric=opts[0];
-$('kind').innerHTML=opts.map(m=>'<option value="'+m+'">'+kinds[m][0]+'</option>').join('');$('kind').value=metric;
+$('kind').innerHTML=opts.map(m=>'<option value="'+m+'">'+kinds[m][0]+'</option>').join('');$('kind').value=metric;$('kind').disabled=false;
 $('title').textContent=hourly?(mode==='detail'?day:'قراءات اليوم'):rows[0].a.slice(0,7)==rows.at(-1).a.slice(0,7)?new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'}).format(new Date(rows[0].a)):rows[0].a+' — '+rows.at(-1).a;
 $('sub').textContent=hourly?'الوقت المحلي · '+rows.length+' قراءات':'بيانات يومية · الحرارة ونقطة الندى متوسطات';
 let options=rows.map((x,i)=>'<option value="'+i+'">'+label(x)+'</option>').join('');for(let s of ['one','two']){$(s).innerHTML=options;$(s).onchange=compare}
