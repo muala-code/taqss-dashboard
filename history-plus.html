@@ -100,7 +100,24 @@ html[data-tone=dark]{color-scheme:dark;--paper:#142832;--edge:#354c56;--text:#ed
 #src button:not(.on){color:inherit}
 @media(max-width:360px){header span{font-size:12px}}
 </style>
-<header><div><a href="./index.html" style="color:inherit;text-decoration:none;font-weight:bold">نوافذ</a><span>التاريخ المطوّر</span><small>أبيار الماشي</small><button class="end" id="csv">CSV ↓</button></div></header>
+<header><div><a id="nwBack" href="./index.html#history"><span aria-hidden="true">→</span>عودة للتاريخ</a><span>التاريخ المطوّر</span><small>أبيار الماشي</small><button class="end" id="csv">CSV ↓</button></div></header>
+<style>
+#chart #kind{background-color:#dceeff;color:#124d82;border-color:#78b2e5;font-weight:bold}
+html[data-tone=dark] #chart #kind{background-color:#173f63;color:#c5e5ff;border-color:#589adf}
+#chart #kind:focus-visible,#nwBack:focus-visible{outline:3px solid #5598ce;outline-offset:2px}
+#nwBack{display:flex;gap:5px;align-items:center;min-height:44px;padding:0 10px;background:#ffffff14;border:1px solid #ffffff55;border-radius:9px;color:white;text-decoration:none;font-weight:bold;font-size:14px}
+header>div{padding-top:max(7px,env(safe-area-inset-top))}
+@media(max-width:400px){header>div{gap:5px}#nwBack{font-size:13px;padding:0 6px}header #csv{padding:4px 6px}header span{font-size:12px}}
+@media(max-width:340px){header span{display:none}}
+</style>
+<script>
+if(window.parent!==window && window.frameElement?.parentElement?.id==='nwViewer'){
+ document.getElementById('nwBack').onclick=e=>{
+  e.preventDefault();
+  window.parent.postMessage('nw-history-back',location.origin==='null'?'*':location.origin);
+ };
+}
+</script>
 <main>
 <div class="bar"><div><h1>محطة أبيار الماشي</h1><small>المدينة المنورة · توقيت الرياض</small></div><div class="end" id="src" role="group" aria-label="المظهر"><button id="light">☀ فاتح</button><button id="dark">☾ داكن</button></div></div>
 <div class="row" id="periodBar"><select id="periodChoice" aria-label="الفترة" hidden></select><button id="dates" hidden>التاريخ</button><button id="refresh" hidden>تحديث</button></div>

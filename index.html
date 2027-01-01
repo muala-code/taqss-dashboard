@@ -15,7 +15,6 @@
   <nav class="tabs" aria-label="التبويبات الرئيسية">
     <button class="tab active" data-tab="weather">🌡️ الطقس</button>
     <button class="tab" data-tab="history">📊 التاريخ</button>
-    <a class="history-plus-link" style="color:inherit;display:flex;align-items:center;padding:0 .85rem;text-decoration:none;border-inline-end:1px solid #8885;flex:none" href="./history-plus.html" target="_blank" rel="noopener">📈 التاريخ المطوّر</a>
     <button class="tab" data-tab="radar">🌧️ الرادار</button>
     <button class="tab" data-tab="prayer">🕌 أوقات الصلاة</button>
     <button class="tab" data-tab="mushaf">📖 المصحف</button>
@@ -76,7 +75,62 @@
     </section>
 
     <section id="panel-history" class="panel" hidden>
-      <label id="chartPickerLabel">رسوم بيانية</label>
+      <div class="nw-chart-heading">
+        <label id="chartPickerLabel">رسوم بيانية</label>
+        <a id="nwExpand" href="./history-plus.html?v=20270101" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7"/></svg>استعراض موسّع</a>
+      </div>
+      <dialog id="nwViewer" aria-label="التاريخ المطوّر"></dialog>
+      <style>
+        .nw-chart-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+        #nwExpand{display:inline-flex;align-items:center;gap:7px;padding:0 13px;min-height:44px;border-radius:10px;background:#125b94;color:white;text-decoration:none;font:600 14px system-ui;white-space:nowrap}
+        #nwExpand:focus-visible{outline:3px solid #5598ce;outline-offset:2px}
+        #nwViewer{position:fixed;inset:0;margin:0;padding:0;border:none;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;overflow:hidden}
+        #nwViewer iframe{border:none;display:block;width:100%;height:100%}
+        html.nw-viewing,html.nw-viewing body{overflow:hidden!important}
+        @media(prefers-color-scheme:dark){#nwExpand{background:#194e79;color:#e3f3ff}}
+      </style>
+      <script>
+      (()=>{
+        const link=document.getElementById('nwExpand'),box=document.getElementById('nwViewer');
+        let topY=0;
+        function openView(){
+          if(box.open)return;
+          topY=scrollY;
+          const frame=document.createElement('iframe');
+          frame.title='التاريخ المطوّر';
+          frame.src=link.href;
+          box.replaceChildren(frame);
+          document.documentElement.classList.add('nw-viewing');
+          box.showModal();
+        }
+        function closeView(){
+          if(!box.open)return;
+          box.close();
+          box.replaceChildren();
+          document.documentElement.classList.remove('nw-viewing');
+          link.focus({preventScroll:true});
+          window.scrollTo({top:topY,behavior:'instant'});
+        }
+        function back(){
+          if(history.state?.nwExpanded)history.back();
+          else closeView();
+        }
+        link.addEventListener('click',e=>{
+          if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!box.showModal)return;
+          e.preventDefault();
+          history.pushState({nwExpanded:true},'','#history');
+          openView();
+        });
+        box.addEventListener('cancel',e=>{e.preventDefault();back()});
+        window.addEventListener('popstate',e=>{
+          if(e.state?.nwExpanded&&!link.closest('section').hidden)openView();
+          else closeView();
+        });
+        window.addEventListener('message',e=>{
+          if(box.open&&e.source===box.firstElementChild?.contentWindow&&e.origin===location.origin&&e.data==='nw-history-back')back();
+        });
+      })();
+      </script>
       <div id="chartPicker" class="chart-picker">
         <button id="chartPickerButton" class="chart-picker-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="chartPickerLabel chartPickerText">
           <span id="chartPickerText">الحرارة اليوم</span>
